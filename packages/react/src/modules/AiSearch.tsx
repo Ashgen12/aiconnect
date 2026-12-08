@@ -17,6 +17,7 @@ import { ArrowIcon, CloseIcon, SearchIcon } from './parts/icons.tsx';
 import { ModuleAnalytics } from './parts/moduleAnalytics.ts';
 import { moduleClass } from './parts/moduleClass.ts';
 import { ModuleFoot } from './parts/ModuleFoot.tsx';
+import { offersPlan, PlanOffer } from './parts/PlanOffer.tsx';
 import { TurnBody } from './parts/TurnBody.tsx';
 import type { TurnView } from './parts/TurnBody.tsx';
 import { useModuleChat } from './parts/useModuleChat.ts';
@@ -28,9 +29,10 @@ export type AiSearchProps = Omit<AiModuleProps, 'title' | 'intro'>;
 
 // The answer's card: the answer, or the connection step while the question waits for it, then the
 // account that answers once the visitor's AI is connected.
-function SearchResult(view: TurnView & { chat: ModuleChat }) {
+export function SearchResult(view: TurnView & { chat: ModuleChat }) {
   const { chat } = view;
   const { state, moduleMessages } = useAiConnect();
+  const offersPlans = offersPlan(chat.refusal, state);
   const turn = chat.turns.at(-1);
   if (!turn && !chat.pendingQuestion) {
     return null;
@@ -41,7 +43,8 @@ function SearchResult(view: TurnView & { chat: ModuleChat }) {
         <TurnBody turn={turn} view={view} live={chat.busy} stopped={chat.stopped.includes(chat.turns.length - 1)}
           linkAllowed={chat.linkAllowed} attachments={turn.attachments ?? []} />
       ) : <ConnectStep pending compact />}
-      {chat.error ? (
+      {offersPlans ? <PlanOffer onActive={chat.retry} /> : null}
+      {chat.error && !offersPlans ? (
         <div className="aic-error" role="alert">
           <p>{chat.error}</p>
           <button type="button" className="aic-text-button" onClick={chat.retry}>{moduleMessages.retry}</button>

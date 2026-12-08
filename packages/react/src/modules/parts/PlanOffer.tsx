@@ -4,10 +4,17 @@
 // subscription is read once; once it is active, the visitor's question goes out on its own.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PlanAccess, PlanOffer as Offer } from '@tensorpass/aiconnect';
+import type { ConnectionState, PlanAccess, PlanOffer as Offer, WalletFailureCode } from '@tensorpass/aiconnect';
 import { useAiConnect } from '../../AiConnectProvider.tsx';
 import { modelLabel } from './accountModel.ts';
 import { priceText } from './planPrice.ts';
+
+const PLAN_INACTIVE: WalletFailureCode = 'plan_inactive';
+
+// Whether a failed turn should offer TensorPass plans in place of the generic error.
+export function offersPlan(refusal: WalletFailureCode | null, state: ConnectionState): boolean {
+  return refusal === PLAN_INACTIVE && state.status === 'connected' && state.account === 'tensorpass';
+}
 
 type Plans = { kind: 'loading' } | { kind: 'ready'; plans: Offer[] } | { kind: 'failed' };
 

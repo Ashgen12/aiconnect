@@ -131,7 +131,8 @@
   animation: aic-rise-in 240ms var(--aic-m-ease);
 }
 
-.aic-search-result .aic-error {
+.aic-search-result .aic-error,
+.aic-search-result .aic-plan-offer {
   margin: 0;
   width: 100%;
 }
