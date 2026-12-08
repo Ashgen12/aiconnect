@@ -138,8 +138,7 @@ function readToolChoice(choice: ChatBody['tool_choice']): ToolChoice | undefined
     return choice as ToolChoice;
   }
   if ((choice.type && choice.type !== 'function') || !choice.function?.name) {
-    throw unsupported(choice.type && choice.type !== 'function'
-      ? `a ${choice.type} tool choice` : 'a function tool choice without a name');
+    throw unsupported(`a ${choice.type ?? 'nameless'} tool choice`);
   }
   return { name: choice.function.name };
 }
