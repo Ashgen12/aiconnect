@@ -43,6 +43,7 @@ const isStringMap = (value: unknown): value is Record<string, string> => (
 
 const GUARD_LISTS = ['allowedLinkHosts', 'allowedEmails', 'denyPatterns', 'withholdPatterns', 'visibleTools'];
 const GUARD_TEXTS = ['scope', 'safeAnswer'];
+const GUARD_INTEGERS = ['maxInputLength', 'maxAttachmentText'];
 
 const isPattern = (value: string): boolean => {
   try {
@@ -64,7 +65,7 @@ const isGuardPolicy = (value: unknown): value is GuardPolicy => {
     if (GUARD_TEXTS.includes(name)) {
       return typeof field === 'string';
     }
-    return name === 'maxInputLength' && Number.isInteger(field) && (field as number) > 0;
+    return GUARD_INTEGERS.includes(name) && Number.isInteger(field) && (field as number) > 0;
   });
 };
 
