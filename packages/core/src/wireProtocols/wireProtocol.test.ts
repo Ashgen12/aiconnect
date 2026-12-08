@@ -18,7 +18,7 @@ test('tool call arguments the shared parser refuses are a request refused with a
   assert.deepEqual(requestToolArguments('{"city":"Paris"}'), { city: 'Paris' });
 });
 
-test('a text file the SDK declares in UTF-8 is taken without its parameters, and one in another charset is refused with a 400', () => {
+test('a UTF-8 text file is taken without its parameters, and one in another charset is refused with a 400', () => {
   assert.deepEqual(filePart('data:text/plain;charset=utf-8;base64,Q2Fmw6k=', 'menu.txt'), {
     type: 'file', url: 'data:text/plain;base64,Q2Fmw6k=', name: 'menu.txt',
   });
