@@ -1,8 +1,8 @@
 // A module's chat with a web account, the gateway played: a TensorPass account without a plan gets the offer
-// to subscribe and is answered once the plan is active, the badge names the plan's level in full on a phone,
-// Sign out brings the connection step back, the question box grows without a scrollbar for one line, an
-// answer's addresses become short links above the site's own line under the question box, and an answer's code
-// block scrolls inside the module on a phone and copies its code.
+// to subscribe in the chat and in the search bar's answer, and is answered once the plan is active, the badge
+// names the plan's level in full on a phone, Sign out brings the connection step back, the question box grows
+// without a scrollbar for one line, an answer's addresses become short links above the site's own line under the
+// question box, and an answer's code block scrolls inside the module on a phone and copies its code.
 
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page, Route } from '@playwright/test';
@@ -103,6 +103,26 @@ test('an account without a plan gets the plans, and the question is answered onc
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.aic-answer')).toHaveText('Try Piranesi.');
   await expect(page.locator('.aic-question')).toHaveCount(1);
+  await expect(offer).toHaveCount(0);
+});
+
+test('the search bar offers the plans to an account without one, and answers once the plan is active', async ({
+  page, context,
+}) => {
+  const plan = { active: false };
+  await playGateway(context, plan);
+  await signedIn(page);
+  await page.goto(`/?module=search&siteKey=${SITE_KEY}`);
+  await page.getByRole('searchbox', { name: 'Ask this site' }).fill('A calm book');
+  await page.getByRole('button', { name: 'Send' }).click();
+  const offer = page.locator('.aic-search-result .aic-plan-offer');
+  await expect(offer).toContainText('Your TensorPass account has no plan yet');
+  await expect(offer.locator('.aic-plan-price')).toHaveText(['$5.00 a month', '$20.00 a month', '$50.00 a month']);
+  await expect(page.locator('.aic-error')).toHaveCount(0);
+
+  plan.active = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('.aic-search-result .aic-answer')).toHaveText('Try Piranesi.');
   await expect(offer).toHaveCount(0);
 });
 

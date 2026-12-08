@@ -29,7 +29,7 @@ export type AiSearchProps = Omit<AiModuleProps, 'title' | 'intro'>;
 
 // The answer's card: the answer, or the connection step while the question waits for it, then the
 // account that answers once the visitor's AI is connected.
-export function SearchResult(view: TurnView & { chat: ModuleChat }) {
+function SearchResult(view: TurnView & { chat: ModuleChat }) {
   const { chat } = view;
   const { state, moduleMessages } = useAiConnect();
   const offersPlans = offersPlan(chat.refusal, state);
