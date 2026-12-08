@@ -8,7 +8,7 @@ export interface InlineData {
   data: string;
 }
 
-const DATA_URL = /^data:([^;,]+);base64,(.*)$/s;
+const DATA_URL = /^data:([^;,]+)(?:;[^;,=]+=[^;,]*)*;base64,(.*)$/is;
 
 // The files a model reads as text. A PDF is the one other file type the chat format carries.
 const TEXT_FILE_TYPES = new Set(['text/plain', 'text/markdown', 'text/csv', 'application/json']);
@@ -32,7 +32,7 @@ export function textOf(content: string | ContentPart[]): string {
 // The media type and data of a base64 `data:` URL, or null for any other URL.
 export function inlineData(url: string): InlineData | null {
   const match = DATA_URL.exec(url);
-  return match ? { mediaType: match[1], data: match[2] } : null;
+  return match ? { mediaType: match[1].toLowerCase(), data: match[2] } : null;
 }
 
 export function dataUrl({ mediaType, data }: InlineData): string {
@@ -40,7 +40,7 @@ export function dataUrl({ mediaType, data }: InlineData): string {
 }
 
 export function isTextFile(mediaType: string): boolean {
-  return TEXT_FILE_TYPES.has(mediaType);
+  return TEXT_FILE_TYPES.has(mediaType.split(';', 1)[0].trim().toLowerCase());
 }
 
 export function decodeBase64Text(data: string): string {
